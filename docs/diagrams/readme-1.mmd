@@ -1,0 +1,13 @@
+flowchart TD
+        A[Recommendation<br/>TMDB movies + credits CSVs] --> B[Merge & select features<br/>overview · genres · keywords · cast · director]
+        B --> C[Build combined 'tags' text<br/>lowercase + Porter stemming]
+        C --> D[CountVectorizer<br/>5,000 features, English stop words]
+        D --> E[Cosine similarity matrix]
+        E --> F[recommend title<br/>top similar movies]
+        E --> G[Pickle artifacts]
+        H[Sentiment<br/>reviews.txt<br/>label + comment] --> I[TF-IDF vectorizer]
+        I --> J[Train/test split 80/20]
+        J --> K[Multinomial Naive Bayes]
+        J --> L[Linear SVM]
+        K --> M[Accuracy / report]
+        L --> M

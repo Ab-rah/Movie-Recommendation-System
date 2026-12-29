@@ -6,27 +6,17 @@ A set of Jupyter notebooks from an academic mini-project exploring two classic m
 
 [Project guide and source map](./project.md)
 
+## Implementation notes
+
+The recommender combines several metadata fields before vectorisation. The cosine matrix relates titles to other titles. The two review notebooks predict labels, so their evaluation requires held-out reviews rather than a list of neighbouring titles.
+
+[Inspect MovieRecommenderSystem.ipynb](./MovieRecommenderSystem.ipynb)
+
 ## Approach
 
-```mermaid
-flowchart TD
-    subgraph Recommender["MovieRecommenderSystem.ipynb"]
-        A[TMDB movies + credits CSVs] --> B[Merge & select features<br/>overview · genres · keywords · cast · director]
-        B --> C[Build combined 'tags' text<br/>lowercase + Porter stemming]
-        C --> D[CountVectorizer<br/>5,000 features, English stop words]
-        D --> E[Cosine similarity matrix]
-        E --> F[recommend title<br/>top similar movies]
-        E --> G[Pickle artifacts]
-    end
-    subgraph Sentiment["Sentiment notebooks"]
-        H[reviews.txt<br/>label + comment] --> I[TF-IDF vectorizer]
-        I --> J[Train/test split 80/20]
-        J --> K[Multinomial Naive Bayes]
-        J --> L[Linear SVM]
-        K --> M[Accuracy / report]
-        L --> M
-    end
-```
+![Movie-Recommendation-System — Approach](docs/diagrams/readme-1.png)
+
+[Open full-size diagram](docs/diagrams/readme-1.png) · [Mermaid source](docs/diagrams/readme-1.mmd)
 
 ### Content-based recommender
 
@@ -47,15 +37,9 @@ flowchart TD
 
 ## Workflow and verification
 
-```mermaid
-flowchart TD
-    A(["Choose a notebook task"]) --> B["Prepare the appropriate data"]
-    B --> C{"Finding similar titles?"}
-    C -->|Yes| D["Rank tag vectors by cosine similarity"]
-    C -->|No| E["Compare review classifiers"]
-    style A fill:#164e63,color:#fff,stroke:#0891b2
-    style C fill:#fef3c7,color:#78350f,stroke:#b45309
-```
+![Movie-Recommendation-System — Workflow and verification](docs/diagrams/readme-2.png)
+
+[Open full-size diagram](docs/diagrams/readme-2.png) · [Mermaid source](docs/diagrams/readme-2.mmd)
 
 **Suggested check** — For one known title, inspect its neighbours for accidental self-matches. Compare SVM and Naive Bayes on the same held-out reviews. Similarity rankings and classification accuracy answer different questions.
 
@@ -99,12 +83,6 @@ Then open the notebooks in Jupyter or Colab and run the cells top to bottom. Not
 
 ## Component architecture
 
-```mermaid
-flowchart TD
-    A["Movies and credits"] --> B["Recommendation notebook"]
-    B --> C["Tag vectors"]
-    C --> D["Cosine similarity rankings"]
-    E["Labelled reviews"] --> F["Sentiment notebooks"]
-    F --> G["Naive Bayes and SVM"]
-    style B fill:#164e63,color:#fff,stroke:#0891b2
-```
+![Movie-Recommendation-System — Component architecture](docs/diagrams/readme-3.png)
+
+[Open full-size diagram](docs/diagrams/readme-3.png) · [Mermaid source](docs/diagrams/readme-3.mmd)
