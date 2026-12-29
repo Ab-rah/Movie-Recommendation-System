@@ -1,14 +1,82 @@
-# Mini_project
-Movie Recommender System Using Machine Learning 
+# Movie Recommendation & Review Sentiment — Academic ML Mini-Project
 
-Recommending products based on user interest is one of the principal tasks in business. It can be
-achieved using machine learning. Movie recommendation system aims at helping movie enthusiasts
-to reduce the human effort by suggesting movies based on user’s interest in efficient and effective
-manner without wasting much time in useless browsing. This document focuses on a model
-combining both cosine similarity and sentiment analysis to develop a movie recommender system.
-Cosine similarity is a standard used to measure similarity of two items. Sentiment analysis of a movie
-review can figure how positive or negative a movie review is and thus the overall rating for a movie.
-Therefore, the process of understanding of a review is positive or negative can be automated as the
-machine learns through training and testing the data. It will give progressively explicit outcomes
-compared to different systems that are based on content-based approach. Hence, we have focused on
-a system that resolves these issues.
+A set of Jupyter notebooks from an academic mini-project exploring two classic machine-learning ideas side by side: **content-based movie recommendation** with cosine similarity over movie metadata, and **sentiment classification** of review text with Naive Bayes and SVM classifiers.
+
+> **Status:** Academic / learning project. The recommender and the sentiment models are separate notebook experiments — they are not integrated into a single application, and there is no UI or API. Datasets are not included in the repository.
+
+## Approach
+
+```mermaid
+flowchart TD
+    subgraph Recommender["MovieRecommenderSystem.ipynb"]
+        A[TMDB movies + credits CSVs] --> B[Merge & select features<br/>overview · genres · keywords · cast · director]
+        B --> C[Build combined 'tags' text<br/>lowercase + Porter stemming]
+        C --> D[CountVectorizer<br/>5,000 features, English stop words]
+        D --> E[Cosine similarity matrix]
+        E --> F[recommend title<br/>top similar movies]
+        E --> G[Pickle artifacts]
+    end
+    subgraph Sentiment["Sentiment notebooks"]
+        H[reviews.txt<br/>label + comment] --> I[TF-IDF vectorizer]
+        I --> J[Train/test split 80/20]
+        J --> K[Multinomial Naive Bayes]
+        J --> L[Linear SVM]
+        K --> M[Accuracy / report]
+        L --> M
+    end
+```
+
+### Content-based recommender
+
+- Merges the TMDB 5000 movies and credits datasets on title
+- Extracts genres, keywords, top-3 cast members, and director from the JSON-like metadata columns, and combines them with the plot overview into a single `tags` field
+- Normalises text (lowercasing, removing spaces inside names, Porter stemming)
+- Vectorises with `CountVectorizer(max_features=5000, stop_words="english")` and computes pairwise cosine similarity
+- `recommend(movie)` returns the most similar titles; the processed dataframe and similarity matrix are saved as pickle files for later use in an app
+
+### Sentiment analysis
+
+- Loads a tab-separated reviews file (label + comment)
+- TF-IDF features with English stop-word removal
+- Compares Multinomial Naive Bayes (`SentimentAnalysisNaiveBayes.ipynb`) against a linear-kernel SVM (`SentimentAnalysisSVM.ipynb`) on an 80/20 split, reporting accuracy (and a classification report for the SVM)
+- Trained models and vectorizers are saved as pickle files
+
+`cosine_similarity.py` is a minimal standalone illustration of `CountVectorizer` + cosine similarity on two toy sentences.
+
+## Tech stack
+
+- Python, Jupyter / Google Colab
+- pandas, NumPy
+- scikit-learn (CountVectorizer, TfidfVectorizer, cosine similarity, Naive Bayes, SVM)
+- NLTK (Porter stemmer, stop words)
+
+## Setup
+
+```bash
+pip install pandas numpy scikit-learn nltk jupyter
+```
+
+The datasets are **not** in this repository. Before running the notebooks, place these files alongside them:
+
+- `tmdb_5000_movies.csv` and `tmdb_5000_credits.csv` (TMDB 5000 dataset) for the recommender notebook
+- `reviews.txt` (tab-separated label + comment) for the sentiment notebooks
+
+Then open the notebooks in Jupyter or Colab and run the cells top to bottom. Notebooks were authored in Colab, so a couple of cells reference Colab file upload.
+
+## Project structure
+
+```text
+.
+├── MovieRecommenderSystem.ipynb      # Content-based recommender pipeline
+├── SentimentAnalysisNaiveBayes.ipynb # Sentiment: Multinomial Naive Bayes
+├── SentimentAnalysisSVM.ipynb        # Sentiment: linear SVM
+├── cosine_similarity.py              # Toy cosine-similarity example
+└── Basepaper (1).pdf                 # Reference paper for the mini-project
+```
+
+## Limitations / notes
+
+- No application layer: recommendations and sentiment predictions are only demonstrated inside the notebooks.
+- The stemming helper stems the whole tag string rather than each word, and one cell uses the removed `get_feature_names()` API — expect small fixes on current scikit-learn versions.
+- Evaluation is limited to a single accuracy figure per sentiment model; the recommender has no offline quality metric.
+- Notebook Colab badges point to a collaborator's copy of the mini-project, reflecting its team/academic origin — credit should be clarified before presenting this as solo work.
