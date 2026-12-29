@@ -4,6 +4,8 @@ A set of Jupyter notebooks from an academic mini-project exploring two classic m
 
 > **Status:** Academic / learning project. The recommender and the sentiment models are separate notebook experiments — they are not integrated into a single application, and there is no UI or API. Datasets are not included in the repository.
 
+[Project guide and source map](./project.md)
+
 ## Approach
 
 ```mermaid
@@ -43,6 +45,20 @@ flowchart TD
 
 `cosine_similarity.py` is a minimal standalone illustration of `CountVectorizer` + cosine similarity on two toy sentences.
 
+## Workflow and verification
+
+```mermaid
+flowchart TD
+    A(["Choose a notebook task"]) --> B["Prepare the appropriate data"]
+    B --> C{"Finding similar titles?"}
+    C -->|Yes| D["Rank tag vectors by cosine similarity"]
+    C -->|No| E["Compare review classifiers"]
+    style A fill:#164e63,color:#fff,stroke:#0891b2
+    style C fill:#fef3c7,color:#78350f,stroke:#b45309
+```
+
+**Suggested check** — For one known title, inspect its neighbours for accidental self-matches. Compare SVM and Naive Bayes on the same held-out reviews. Similarity rankings and classification accuracy answer different questions.
+
 ## Tech stack
 
 - Python, Jupyter / Google Colab
@@ -80,3 +96,15 @@ Then open the notebooks in Jupyter or Colab and run the cells top to bottom. Not
 - The stemming helper stems the whole tag string rather than each word, and one cell uses the removed `get_feature_names()` API — expect small fixes on current scikit-learn versions.
 - Evaluation is limited to a single accuracy figure per sentiment model; the recommender has no offline quality metric.
 - Notebook Colab badges point to a collaborator's copy of the mini-project, reflecting its team/academic origin — credit should be clarified before presenting this as solo work.
+
+## Component architecture
+
+```mermaid
+flowchart TD
+    A["Movies and credits"] --> B["Recommendation notebook"]
+    B --> C["Tag vectors"]
+    C --> D["Cosine similarity rankings"]
+    E["Labelled reviews"] --> F["Sentiment notebooks"]
+    F --> G["Naive Bayes and SVM"]
+    style B fill:#164e63,color:#fff,stroke:#0891b2
+```
